@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/auth/current-user";
-import { ROLE_LABELS } from "@/lib/auth/roles";
+import { ROLE_LABELS, hasRole } from "@/lib/auth/roles";
 import { signOut } from "./actions";
 
 export default async function Home() {
@@ -59,6 +59,14 @@ export default async function Home() {
           >
             งานที่ฉันแจ้ง
           </Link>
+          {(hasRole(profile?.roles, "ADMIN") || hasRole(profile?.roles, "SUPERVISOR")) && (
+            <Link
+              href="/reports"
+              className="rounded-lg border border-slate-300 px-4 py-3 text-center text-base font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              รายงาน Excel
+            </Link>
+          )}
         </div>
       </div>
     </div>
