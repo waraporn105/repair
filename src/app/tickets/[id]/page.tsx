@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/current-user";
@@ -79,9 +80,18 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
               <h1 className="text-xl font-bold text-slate-900">ใบงาน {ticket.ticket_no}</h1>
               <p className="text-sm text-slate-500">{ticket.department}</p>
             </div>
-            <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
-              ตอนนี้รอ: {STEP_LABELS[ticket.current_step]}
-            </span>
+            <div className="flex shrink-0 flex-col items-end gap-2">
+              <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
+                ตอนนี้รอ: {STEP_LABELS[ticket.current_step]}
+              </span>
+              <Link
+                href={`/tickets/${ticket.id}/pdf`}
+                target="_blank"
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                พิมพ์ใบส่งซ่อม
+              </Link>
+            </div>
           </div>
 
           <dl className="grid grid-cols-2 gap-3 text-sm">
