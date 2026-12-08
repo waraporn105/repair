@@ -67,6 +67,14 @@ export default async function Home() {
               รายงาน Excel
             </Link>
           )}
+          {hasRole(profile?.roles, "ADMIN") && (
+            <Link
+              href="/admin/users"
+              className="rounded-lg border border-slate-300 px-4 py-3 text-center text-base font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              จัดการผู้ใช้
+            </Link>
+          )}
         </div>
       </div>
     </div>
