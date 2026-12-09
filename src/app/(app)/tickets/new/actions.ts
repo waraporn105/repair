@@ -11,11 +11,13 @@ export async function createTicketAction(
   const equipmentName = String(formData.get("equipment_name") ?? "").trim();
   const assetNo = String(formData.get("asset_no") ?? "").trim();
   const symptom = String(formData.get("symptom") ?? "").trim();
+  const contactPhone = String(formData.get("contact_phone") ?? "").trim();
 
   const { data, error } = await createTicket({
     department,
     equipmentName,
     symptom,
+    contactPhone,
     assetNo: assetNo || null,
   });
 

@@ -77,6 +77,7 @@ export interface Database {
           equipment_name: string;
           asset_no: string | null;
           symptom: string;
+          contact_phone: string | null;
           path: TicketPath | null;
           current_step: TicketStep;
           tech_opinion: string | null;
@@ -97,6 +98,7 @@ export interface Database {
           equipment_name: string;
           asset_no?: string | null;
           symptom: string;
+          contact_phone?: string | null;
           path?: TicketPath | null;
           current_step?: TicketStep;
           tech_opinion?: string | null;
@@ -180,6 +182,7 @@ export interface Database {
           p_department: string;
           p_equipment_name: string;
           p_symptom: string;
+          p_contact_phone: string;
           p_asset_no?: string | null;
         };
         Returns: Database["public"]["Tables"]["tickets"]["Row"];

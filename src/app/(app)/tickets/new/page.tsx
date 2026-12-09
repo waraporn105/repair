@@ -25,6 +25,11 @@ export default function NewTicketPage() {
           </div>
 
           <div className="field">
+            <label htmlFor="contact_phone">เบอร์โทรติดต่อ</label>
+            <input id="contact_phone" name="contact_phone" type="tel" placeholder="0XX-XXX-XXXX" required />
+          </div>
+
+          <div className="field">
             <label htmlFor="equipment_name">อุปกรณ์</label>
             <input id="equipment_name" name="equipment_name" required />
           </div>

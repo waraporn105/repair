@@ -134,6 +134,7 @@ export default async function TicketDetailPage({
               <InfoRow label="ผู้แจ้ง">
                 {requester?.display_name} {requester?.position ? `(${requester.position})` : ""}
               </InfoRow>
+              <InfoRow label="เบอร์โทรติดต่อ">{ticket.contact_phone ?? "-"}</InfoRow>
               <InfoRow label="อุปกรณ์">{ticket.equipment_name}</InfoRow>
               <InfoRow label="เลขครุภัณฑ์">{ticket.asset_no ?? "-"}</InfoRow>
               <InfoRow label="วันที่แจ้ง">{formatThaiDateTime(ticket.created_at)}</InfoRow>

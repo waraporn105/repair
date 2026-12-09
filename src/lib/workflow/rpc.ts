@@ -34,12 +34,14 @@ export function createTicket(input: {
   department: string;
   equipmentName: string;
   symptom: string;
+  contactPhone: string;
   assetNo?: string | null;
 }): Promise<RpcResult<Ticket>> {
   return callRpc("create_ticket", {
     p_department: input.department,
     p_equipment_name: input.equipmentName,
     p_symptom: input.symptom,
+    p_contact_phone: input.contactPhone,
     p_asset_no: input.assetNo ?? null,
   });
 }

@@ -10,6 +10,7 @@ export type RepairSlipData = {
     ticketNo: string;
     department: string;
     createdAt: string;
+    contactPhone: string | null;
     equipmentName: string;
     assetNo: string | null;
     symptom: string;
@@ -91,6 +92,7 @@ export async function buildRepairSlipData(ticketId: string): Promise<RepairSlipD
       ticketNo: ticket.ticket_no,
       department: ticket.department,
       createdAt: ticket.created_at,
+      contactPhone: ticket.contact_phone,
       equipmentName: ticket.equipment_name,
       assetNo: ticket.asset_no,
       symptom: ticket.symptom,
