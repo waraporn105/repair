@@ -14,9 +14,19 @@ import { VendorResultForm } from "./vendor-result-form";
 import { InvFinalizeVendorForm } from "./inv-finalize-vendor-form";
 import { AttachmentUploadForm } from "./attachment-upload-form";
 import { inspectorReviewAction, supervisorReviewAction } from "./actions";
+import { PageToast } from "@/components/page-toast";
+import { TicketStepper } from "@/components/ticket-stepper";
+import { getWorkflowStages } from "@/lib/workflow/stages";
 
-export default async function TicketDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TicketDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ toast?: string; tk?: string }>;
+}) {
   const { id } = await params;
+  const { toast, tk } = await searchParams;
   const supabase = await createClient();
   const profile = await getCurrentProfile();
   const roles = profile?.roles ?? [];
@@ -73,6 +83,7 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
 
   return (
     <div className="min-h-screen bg-slate-50 p-6">
+      {toast && <PageToast key={tk ?? toast} message={toast} />}
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <div className="rounded-2xl bg-white p-6 shadow-sm">
           <div className="mb-4 flex items-start justify-between gap-4">
@@ -140,6 +151,8 @@ export default async function TicketDetailPage({ params }: { params: Promise<{ i
             )}
           </dl>
         </div>
+
+        <TicketStepper stages={getWorkflowStages(ticket.current_step, ticket.path)} />
 
         {ticket.reject_reason && (
           <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800">

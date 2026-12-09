@@ -1,15 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import * as workflow from "@/lib/workflow/rpc";
 import type { AttachmentKind, TicketPath, VendorResult } from "@/lib/supabase/types";
 
 type ActionState = { error: string };
-const ok: ActionState = { error: "" };
 
 function ticketIdOf(formData: FormData): string {
   return String(formData.get("ticket_id") ?? "");
+}
+
+// สำเร็จแล้วพาไปหน้าเดิมพร้อม ?toast= เพื่อให้ PageToast (อยู่นอก section ที่จะหายไปเมื่อ step เปลี่ยน) แสดงข้อความได้
+// tk คือเลขสุ่มกันข้อความซ้ำกันสองครั้งติดกันแล้ว toast ไม่ขึ้นใหม่ (ใช้เป็น React key เฉยๆ)
+function doneWithToast(ticketId: string, message: string): never {
+  const tk = Date.now();
+  redirect(`/tickets/${ticketId}?toast=${encodeURIComponent(message)}&tk=${tk}`);
 }
 
 export async function submitTechAssessmentAction(
@@ -40,7 +47,7 @@ export async function submitTechAssessmentAction(
 
   if (error) return { error };
   revalidatePath(`/tickets/${ticketId}`);
-  return ok;
+  doneWithToast(ticketId, "ส่งความเห็นแล้ว");
 }
 
 export async function inspectorReviewAction(
@@ -59,7 +66,7 @@ export async function inspectorReviewAction(
 
   if (error) return { error };
   revalidatePath(`/tickets/${ticketId}`);
-  return ok;
+  doneWithToast(ticketId, approve ? "อนุมัติแล้ว" : "ตีกลับงานแล้ว");
 }
 
 export async function invReviewAction(
@@ -80,7 +87,7 @@ export async function invReviewAction(
 
   if (error) return { error };
   revalidatePath(`/tickets/${ticketId}`);
-  return ok;
+  doneWithToast(ticketId, approve ? "ส่งหัวหน้าแล้ว" : "ตีกลับงานแล้ว");
 }
 
 export async function supervisorReviewAction(
@@ -99,7 +106,7 @@ export async function supervisorReviewAction(
 
   if (error) return { error };
   revalidatePath(`/tickets/${ticketId}`);
-  return ok;
+  doneWithToast(ticketId, approve ? "อนุมัติปิดงานแล้ว" : "ตีกลับงานแล้ว");
 }
 
 export async function vendorShipAction(
@@ -118,7 +125,7 @@ export async function vendorShipAction(
 
   if (error) return { error };
   revalidatePath(`/tickets/${ticketId}`);
-  return ok;
+  doneWithToast(ticketId, "บันทึกการส่งเครื่องแล้ว");
 }
 
 export async function vendorReportResultAction(
@@ -132,7 +139,7 @@ export async function vendorReportResultAction(
 
   if (error) return { error };
   revalidatePath(`/tickets/${ticketId}`);
-  return ok;
+  doneWithToast(ticketId, "บันทึกผลห้างแล้ว");
 }
 
 export async function invFinalizeVendorAction(
@@ -145,7 +152,7 @@ export async function invFinalizeVendorAction(
 
   if (error) return { error };
   revalidatePath(`/tickets/${ticketId}`);
-  return ok;
+  doneWithToast(ticketId, "ยืนยันเอกสารครบ ปิดงานแล้ว");
 }
 
 export async function uploadAttachmentAction(
@@ -184,5 +191,5 @@ export async function uploadAttachmentAction(
   if (error) return { error };
 
   revalidatePath(`/tickets/${ticketId}`);
-  return ok;
+  doneWithToast(ticketId, "แนบไฟล์แล้ว");
 }
