@@ -23,11 +23,11 @@ type Profile = {
 export function AppSidebar({ profile }: { profile: Profile }) {
   const pathname = usePathname();
   const roles = profile?.roles ?? [];
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => (href === "/home" ? pathname === "/home" : pathname.startsWith(href));
 
   return (
     <aside className="sidebar">
-      <Link href="/" className="brand" style={{ textDecoration: "none" }}>
+      <Link href="/home" className="brand" style={{ textDecoration: "none" }}>
         <div className="brand-mark">อต</div>
         <div className="brand-text">
           <h1>ระบบแจ้งซ่อม</h1>

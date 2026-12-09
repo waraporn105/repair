@@ -22,5 +22,5 @@ export async function signIn(formData: FormData): Promise<{ error: string } | ne
     return { error: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง" };
   }
 
-  redirect("/");
+  redirect("/home");
 }
