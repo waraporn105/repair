@@ -12,7 +12,7 @@ export function AttachmentUploadForm({ ticketId, kind }: { ticketId: string; kin
   const [state, formAction, pending] = useActionState(uploadAttachmentAction, initial);
 
   return (
-    <form action={formAction} className="flex flex-wrap items-center gap-2">
+    <form action={formAction} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
       <input type="hidden" name="ticket_id" value={ticketId} />
       <input type="hidden" name="kind" value={kind} />
       <input
@@ -20,16 +20,12 @@ export function AttachmentUploadForm({ ticketId, kind }: { ticketId: string; kin
         name="file"
         accept="application/pdf,image/png,image/jpeg,image/webp"
         required
-        className="text-sm"
+        style={{ width: "auto", fontSize: 12.5 }}
       />
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className="btn btn-sm">
         {pending ? "กำลังแนบ..." : `แนบ${ATTACHMENT_KIND_LABELS[kind]}`}
       </button>
-      {state.error && <span className="text-sm text-red-700">{state.error}</span>}
+      {state.error && <span style={{ color: "var(--critical)", fontSize: 12.5 }}>{state.error}</span>}
     </form>
   );
 }

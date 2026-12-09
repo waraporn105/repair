@@ -17,10 +17,7 @@ export function PageToast({ message }: { message: string }) {
   if (!visible) return null;
 
   return (
-    <div
-      role="status"
-      className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-emerald-600 px-4 py-3 text-base font-medium text-white shadow-lg"
-    >
+    <div role="status" className="toast">
       {message}
     </div>
   );
