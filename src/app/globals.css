@@ -249,7 +249,8 @@ textarea {
 .password-field {
   position: relative;
 }
-.password-field input {
+.password-field input[type="password"],
+.password-field input[type="text"] {
   padding-right: 38px;
 }
 .password-toggle {
@@ -477,11 +478,11 @@ button:focus-visible {
   color: var(--text-faint);
   pointer-events: none;
 }
-.search-box input {
+.search-box input[type="text"] {
   width: 100%;
   font-family: inherit;
   font-size: var(--text-small);
-  padding: var(--space-2) var(--space-7) var(--space-2) var(--space-7);
+  padding: var(--space-2) var(--space-7) var(--space-2) 38px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
