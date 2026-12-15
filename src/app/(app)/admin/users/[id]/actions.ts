@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentProfile } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { usernameToEmail } from "@/lib/auth/username";
 import type { UserRole } from "@/lib/supabase/types";
 
 type ActionState = { error: string; success?: boolean };
@@ -15,18 +16,40 @@ export async function updateUserAction(_: ActionState, formData: FormData): Prom
   }
 
   const userId = String(formData.get("user_id") ?? "");
+  const username = String(formData.get("username") ?? "").trim().toLowerCase();
   const displayName = String(formData.get("display_name") ?? "").trim();
   const position = String(formData.get("position") ?? "").trim();
   const roles = formData.getAll("roles") as UserRole[];
 
-  if (!displayName) {
-    return { error: "กรุณาระบุชื่อ-นามสกุล" };
+  if (!username || !displayName) {
+    return { error: "กรุณาระบุชื่อผู้ใช้และชื่อ-นามสกุล" };
   }
 
   const admin = createAdminClient();
+
+  const { data: existing } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("username", username)
+    .neq("id", userId)
+    .maybeSingle();
+  if (existing) {
+    return { error: "มีชื่อผู้ใช้นี้อยู่แล้ว" };
+  }
+
+  const { data: current } = await admin.from("profiles").select("username").eq("id", userId).single();
+  if (current && current.username !== username) {
+    const { error: emailError } = await admin.auth.admin.updateUserById(userId, {
+      email: usernameToEmail(username),
+    });
+    if (emailError) {
+      return { error: emailError.message };
+    }
+  }
+
   const { error } = await admin
     .from("profiles")
-    .update({ display_name: displayName, position: position || null, roles })
+    .update({ username, display_name: displayName, position: position || null, roles })
     .eq("id", userId);
 
   if (error) {

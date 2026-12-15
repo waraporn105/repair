@@ -17,6 +17,11 @@ export function EditUserForm({ user }: { user: Profile }) {
       <input type="hidden" name="user_id" value={user.id} />
 
       <div className="field">
+        <label>ชื่อผู้ใช้ (login)</label>
+        <input name="username" defaultValue={user.username} required />
+      </div>
+
+      <div className="field">
         <label>ชื่อ-นามสกุล</label>
         <input name="display_name" defaultValue={user.display_name} required />
       </div>
