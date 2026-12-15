@@ -142,13 +142,10 @@ async function StaffHome({
 
   return (
     <div>
-      <div className="page-head">
-        <div>
-          <h2>หน้าแรก</h2>
-          <div className="sub">
-            สวัสดีคุณ <b>{profile?.display_name ?? "-"}</b>
-          </div>
-        </div>
+      <div className="portal-hero">
+        <div className="greet">สวัสดี</div>
+        <h1>คุณ{profile?.display_name ?? "-"}</h1>
+        {profile?.position && <div className="dept">{profile.position}</div>}
       </div>
 
       <div className="stat-row">
