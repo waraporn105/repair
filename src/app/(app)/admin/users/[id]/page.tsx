@@ -27,7 +27,10 @@ export default async function EditUserPage({ params }: { params: Promise<{ id: s
       <div className="page-head">
         <div>
           <h2>{user.display_name}</h2>
-          <div className="sub">ชื่อผู้ใช้ {user.username}</div>
+          <span className="handle" style={{ marginTop: 4 }}>
+            <span className="at">@</span>
+            {user.username}
+          </span>
         </div>
       </div>
 
