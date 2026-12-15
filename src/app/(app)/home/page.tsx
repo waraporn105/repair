@@ -253,28 +253,32 @@ async function StaffHome({
         </div>
       )}
 
-      <div className="stat-row">
-        <Link href="/tasks" className="stat-tile" style={{ textDecoration: "none" }}>
-          <div className="n" style={{ color: "var(--info)" }}>
-            {pending.length}
+      {!isAdmin && (
+        <>
+          <div className="stat-row">
+            <Link href="/tasks" className="stat-tile" style={{ textDecoration: "none" }}>
+              <div className="n" style={{ color: "var(--info)" }}>
+                {pending.length}
+              </div>
+              <div className="l">งานที่รอดำเนินการ</div>
+            </Link>
+            <div className="stat-tile">
+              <div className="n">{totalResponsible}</div>
+              <div className="l">งานที่รับผิดชอบทั้งหมด</div>
+            </div>
           </div>
-          <div className="l">งานที่รอดำเนินการ</div>
-        </Link>
-        <div className="stat-tile">
-          <div className="n">{totalResponsible}</div>
-          <div className="l">งานที่รับผิดชอบทั้งหมด</div>
-        </div>
-      </div>
 
-      <div className="page-head" style={{ marginTop: 6, marginBottom: 10 }}>
-        <div className="section-title" style={{ margin: 0 }}>
-          งานที่ต้องดำเนินการ
-        </div>
-        <Link href="/tasks" className="btn btn-sm">
-          ดูทั้งหมด
-        </Link>
-      </div>
-      <TechTaskList tasks={pending.slice(0, 8)} />
+          <div className="page-head" style={{ marginTop: 6, marginBottom: 10 }}>
+            <div className="section-title" style={{ margin: 0 }}>
+              งานที่ต้องดำเนินการ
+            </div>
+            <Link href="/tasks" className="btn btn-sm">
+              ดูทั้งหมด
+            </Link>
+          </div>
+          <TechTaskList tasks={pending.slice(0, 8)} />
+        </>
+      )}
 
       <div className="card card-pad" style={{ marginTop: 20 }}>
         <div className="section-title">ประวัติการดำเนินงานล่าสุด</div>
