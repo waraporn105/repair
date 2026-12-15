@@ -146,6 +146,19 @@ async function StaffHome({
         <div className="greet">สวัสดี</div>
         <h1>คุณ{profile?.display_name ?? "-"}</h1>
         {profile?.position && <div className="dept">{profile.position}</div>}
+
+        <div className="portal-cta-row">
+          {steps.length > 0 && (
+            <Link href="/tasks" className="btn btn-primary">
+              ดูงานที่รอดำเนินการ
+            </Link>
+          )}
+          {roles.includes("ADMIN") && (
+            <Link href="/admin/users" className="btn btn-ghost">
+              จัดการผู้ใช้
+            </Link>
+          )}
+        </div>
       </div>
 
       <div className="stat-row">
