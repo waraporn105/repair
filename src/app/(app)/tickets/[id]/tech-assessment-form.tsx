@@ -17,14 +17,19 @@ export function TechAssessmentForm({
   parts,
   defaultOpinion,
   defaultPath,
+  defaultUnrepairableReason,
+  defaultParts,
 }: {
   ticketId: string;
   parts: PartOption[];
   defaultOpinion?: string;
   defaultPath?: TicketPath | null;
+  defaultUnrepairableReason?: string;
+  defaultParts?: { part_id: number; quantity: number }[];
 }) {
   const [state, formAction, pending] = useActionState(submitTechAssessmentAction, initial);
   const [path, setPath] = useState<TicketPath>(defaultPath ?? "SELF_REPAIR");
+  const defaultQtyByPart = new Map((defaultParts ?? []).map((p) => [p.part_id, p.quantity]));
 
   return (
     <form action={formAction} className="flex flex-col">
@@ -72,7 +77,14 @@ export function TechAssessmentForm({
                 <span className="job-meta" style={{ flex: 1 }}>
                   {part.name} ({part.unit})
                 </span>
-                <input type="number" name="quantity" min={0} placeholder="จำนวน" style={{ width: 96 }} />
+                <input
+                  type="number"
+                  name="quantity"
+                  min={0}
+                  placeholder="จำนวน"
+                  defaultValue={defaultQtyByPart.get(part.id) ?? ""}
+                  style={{ width: 96 }}
+                />
                 <input type="hidden" name="part_id" value={part.id} />
               </div>
             ))}
@@ -83,7 +95,7 @@ export function TechAssessmentForm({
       {path === "UNREPAIRABLE" && (
         <div className="field">
           <label>สาเหตุที่ซ่อมไม่ได้</label>
-          <textarea name="unrepairable_reason" rows={2} required />
+          <textarea name="unrepairable_reason" rows={2} required defaultValue={defaultUnrepairableReason} />
         </div>
       )}
 

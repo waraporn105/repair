@@ -1,11 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { createTicketAction } from "./actions";
+import { EQUIPMENT_CATEGORY_LABELS } from "@/lib/workflow/labels";
+import type { EquipmentCategory } from "@/lib/supabase/types";
 
 const initialState: { error: string } = { error: "" };
 
-export default function NewTicketPage() {
+function NewTicketForm() {
+  const categoryParam = useSearchParams().get("category") as EquipmentCategory | null;
   const [state, formAction, pending] = useActionState(createTicketAction, initialState);
 
   return (
@@ -17,7 +21,7 @@ export default function NewTicketPage() {
         </div>
       </div>
 
-      <div className="card card-pad" style={{ maxWidth: 480 }}>
+      <div className="card card-pad" style={{ maxWidth: 480, margin: "0 auto" }}>
         <form action={formAction} className="flex flex-col">
           <div className="field">
             <label htmlFor="department">หน่วยงาน</label>
@@ -30,8 +34,27 @@ export default function NewTicketPage() {
           </div>
 
           <div className="field">
+            <label htmlFor="equipment_category">ประเภทอุปกรณ์</label>
+            <select id="equipment_category" name="equipment_category" defaultValue={categoryParam ?? ""} required>
+              <option value="" disabled>
+                -- เลือกประเภท --
+              </option>
+              {Object.entries(EQUIPMENT_CATEGORY_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
             <label htmlFor="equipment_name">อุปกรณ์</label>
-            <input id="equipment_name" name="equipment_name" required />
+            <input
+              id="equipment_name"
+              name="equipment_name"
+              placeholder="เช่น เครื่องพิมพ์ Canon LBP6030"
+              required
+            />
           </div>
 
           <div className="field">
@@ -44,6 +67,12 @@ export default function NewTicketPage() {
             <textarea id="symptom" name="symptom" rows={3} required />
           </div>
 
+          <div className="field">
+            <label htmlFor="photos">แนบรูปภาพ (ถ้ามี)</label>
+            <input id="photos" name="photos" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+            <div className="hint">แนบได้สูงสุด 5 รูป รูปละไม่เกิน 10MB</div>
+          </div>
+
           {state.error && <div className="note-box critical" style={{ marginBottom: 14 }}>{state.error}</div>}
 
           <button type="submit" disabled={pending} className="btn btn-primary">
@@ -52,5 +81,13 @@ export default function NewTicketPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function NewTicketPage() {
+  return (
+    <Suspense fallback={null}>
+      <NewTicketForm />
+    </Suspense>
   );
 }

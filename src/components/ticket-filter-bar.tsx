@@ -1,17 +1,19 @@
 import type { TicketStep } from "@/lib/supabase/types";
-import { STEP_LABELS } from "@/lib/workflow/labels";
+import { EQUIPMENT_CATEGORY_LABELS, STEP_LABELS } from "@/lib/workflow/labels";
 
 export function TicketFilterBar({
   steps,
   defaultValues,
 }: {
   steps: TicketStep[];
-  defaultValues: { q: string; step: string; department: string };
+  defaultValues: { q: string; step: string; department: string; category?: string; sort?: string };
 }) {
-  const hasFilter = defaultValues.q || defaultValues.step || defaultValues.department;
+  const hasFilter =
+    defaultValues.q || defaultValues.step || defaultValues.department || defaultValues.category;
 
   return (
     <form method="get" className="card card-pad" style={{ marginBottom: 20 }}>
+      {defaultValues.sort && <input type="hidden" name="sort" value={defaultValues.sort} />}
       <div className="grid-2">
         <div className="field">
           <label>ค้นหา</label>
@@ -31,9 +33,23 @@ export function TicketFilterBar({
         </div>
       </div>
 
-      <div className="field">
-        <label>หน่วยงาน</label>
-        <input type="text" name="department" defaultValue={defaultValues.department} placeholder="ชื่อหน่วยงาน" />
+      <div className="grid-2">
+        <div className="field">
+          <label>หน่วยงาน</label>
+          <input type="text" name="department" defaultValue={defaultValues.department} placeholder="ชื่อหน่วยงาน" />
+        </div>
+
+        <div className="field">
+          <label>ประเภทอุปกรณ์</label>
+          <select name="category" defaultValue={defaultValues.category ?? ""}>
+            <option value="">ทั้งหมด</option>
+            {Object.entries(EQUIPMENT_CATEGORY_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <div style={{ display: "flex", gap: 8 }}>

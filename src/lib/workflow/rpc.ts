@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import type {
   AttachmentKind,
   Database,
+  EquipmentCategory,
   TicketPath,
   VendorResult,
 } from "@/lib/supabase/types";
@@ -35,6 +36,7 @@ export function createTicket(input: {
   equipmentName: string;
   symptom: string;
   contactPhone: string;
+  equipmentCategory: EquipmentCategory;
   assetNo?: string | null;
 }): Promise<RpcResult<Ticket>> {
   return callRpc("create_ticket", {
@@ -42,6 +44,7 @@ export function createTicket(input: {
     p_equipment_name: input.equipmentName,
     p_symptom: input.symptom,
     p_contact_phone: input.contactPhone,
+    p_equipment_category: input.equipmentCategory,
     p_asset_no: input.assetNo ?? null,
   });
 }

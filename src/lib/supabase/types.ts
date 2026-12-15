@@ -23,7 +23,9 @@ export type TicketStep =
 
 export type VendorResult = "REPAIRED" | "NOT_REPAIRED";
 
-export type AttachmentKind = "QUOTE" | "SPEC" | "REPORT" | "VENDOR_DOC";
+export type AttachmentKind = "QUOTE" | "SPEC" | "REPORT" | "VENDOR_DOC" | "PHOTO";
+
+export type EquipmentCategory = "COMPUTER" | "PRINTER" | "NETWORK" | "SOFTWARE" | "OTHER";
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
@@ -78,6 +80,7 @@ export interface Database {
           asset_no: string | null;
           symptom: string;
           contact_phone: string | null;
+          equipment_category: EquipmentCategory | null;
           path: TicketPath | null;
           current_step: TicketStep;
           tech_opinion: string | null;
@@ -99,6 +102,7 @@ export interface Database {
           asset_no?: string | null;
           symptom: string;
           contact_phone?: string | null;
+          equipment_category?: EquipmentCategory | null;
           path?: TicketPath | null;
           current_step?: TicketStep;
           tech_opinion?: string | null;
@@ -183,6 +187,7 @@ export interface Database {
           p_equipment_name: string;
           p_symptom: string;
           p_contact_phone: string;
+          p_equipment_category: EquipmentCategory;
           p_asset_no?: string | null;
         };
         Returns: Database["public"]["Tables"]["tickets"]["Row"];

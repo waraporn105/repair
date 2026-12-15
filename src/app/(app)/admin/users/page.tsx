@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/current-user";
-import { hasRole, ROLE_LABELS } from "@/lib/auth/roles";
+import { hasRole } from "@/lib/auth/roles";
+import { UserTable } from "./user-table";
 
 export default async function AdminUsersPage() {
   const profile = await getCurrentProfile();
@@ -30,35 +31,7 @@ export default async function AdminUsersPage() {
         </Link>
       </div>
 
-      <div className="card">
-        <div className="table-wrap">
-          <table className="job-table">
-            <thead>
-              <tr>
-                <th>ชื่อ-นามสกุล</th>
-                <th>ตำแหน่ง</th>
-                <th>บทบาท</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users?.map((u) => (
-                <tr key={u.id} className="job-row">
-                  <td>
-                    <Link href={`/admin/users/${u.id}`} style={{ textDecoration: "none", color: "inherit" }}>
-                      <div className="job-equip">{u.display_name}</div>
-                      <div className="job-meta">{u.username}</div>
-                    </Link>
-                  </td>
-                  <td className="job-meta">{u.position ?? "-"}</td>
-                  <td className="job-meta">
-                    {u.roles.length > 0 ? u.roles.map((r) => ROLE_LABELS[r]).join(", ") : "ผู้เบิก"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <UserTable users={users ?? []} />
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import "server-only";
 import ExcelJS from "exceljs";
 import { createClient } from "@/lib/supabase/server";
-import { PATH_LABELS, STEP_LABELS } from "@/lib/workflow/labels";
+import { EQUIPMENT_CATEGORY_LABELS, PATH_LABELS, STEP_LABELS } from "@/lib/workflow/labels";
 import { formatThaiDate } from "@/lib/workflow/date";
+import type { EquipmentCategory, TicketPath, TicketStep } from "@/lib/supabase/types";
 
 // buddhistYear เช่น 2569, month 1-12
 export function monthRange(buddhistYear: number, month: number) {
@@ -12,16 +13,41 @@ export function monthRange(buddhistYear: number, month: number) {
   return { start, end };
 }
 
-export async function buildMonthlyReportWorkbook(buddhistYear: number, month: number) {
+export type MonthlyReportFilters = {
+  department?: string;
+  equipmentCategory?: EquipmentCategory;
+  path?: TicketPath;
+  step?: TicketStep;
+};
+
+export async function buildMonthlyReportWorkbook(
+  buddhistYear: number,
+  month: number,
+  filters: MonthlyReportFilters = {},
+) {
   const supabase = await createClient();
   const { start, end } = monthRange(buddhistYear, month);
 
-  const { data: tickets } = await supabase
+  let query = supabase
     .from("tickets")
     .select("*")
     .gte("created_at", start.toISOString())
-    .lt("created_at", end.toISOString())
-    .order("created_at", { ascending: true });
+    .lt("created_at", end.toISOString());
+
+  if (filters.department) {
+    query = query.ilike("department", `%${filters.department}%`);
+  }
+  if (filters.equipmentCategory) {
+    query = query.eq("equipment_category", filters.equipmentCategory);
+  }
+  if (filters.path) {
+    query = query.eq("path", filters.path);
+  }
+  if (filters.step) {
+    query = query.eq("current_step", filters.step);
+  }
+
+  const { data: tickets } = await query.order("created_at", { ascending: true });
 
   const rows = tickets ?? [];
 
@@ -63,6 +89,7 @@ export async function buildMonthlyReportWorkbook(buddhistYear: number, month: nu
     { header: "วันที่แจ้ง", key: "createdAt", width: 16 },
     { header: "หน่วยงาน", key: "department", width: 22 },
     { header: "ผู้แจ้ง", key: "requester", width: 18 },
+    { header: "ประเภทอุปกรณ์", key: "equipmentCategory", width: 20 },
     { header: "อุปกรณ์", key: "equipment", width: 20 },
     { header: "เลขครุภัณฑ์", key: "assetNo", width: 14 },
     { header: "อาการ", key: "symptom", width: 32 },
@@ -82,6 +109,7 @@ export async function buildMonthlyReportWorkbook(buddhistYear: number, month: nu
       createdAt: formatThaiDate(t.created_at),
       department: t.department,
       requester: requesterMap.get(t.requester_id) ?? "-",
+      equipmentCategory: t.equipment_category ? EQUIPMENT_CATEGORY_LABELS[t.equipment_category] : "-",
       equipment: t.equipment_name,
       assetNo: t.asset_no ?? "-",
       symptom: t.symptom,
@@ -95,7 +123,7 @@ export async function buildMonthlyReportWorkbook(buddhistYear: number, month: nu
     });
   }
 
-  sheet.autoFilter = { from: "A1", to: "N1" };
+  sheet.autoFilter = { from: "A1", to: "O1" };
 
   return { workbook, count: rows.length };
 }

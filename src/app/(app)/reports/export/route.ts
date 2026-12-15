@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getCurrentProfile } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
 import { buildMonthlyReportWorkbook } from "@/lib/reports/monthly";
+import type { EquipmentCategory, TicketPath, TicketStep } from "@/lib/supabase/types";
 
 export const runtime = "nodejs";
 
@@ -21,7 +22,19 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "ปี/เดือนไม่ถูกต้อง" }, { status: 400 });
   }
 
-  const { workbook } = await buildMonthlyReportWorkbook(year, month);
+  const department = request.nextUrl.searchParams.get("department")?.trim() || undefined;
+  const equipmentCategory = (request.nextUrl.searchParams.get("category") || undefined) as
+    | EquipmentCategory
+    | undefined;
+  const path = (request.nextUrl.searchParams.get("path") || undefined) as TicketPath | undefined;
+  const step = (request.nextUrl.searchParams.get("step") || undefined) as TicketStep | undefined;
+
+  const { workbook } = await buildMonthlyReportWorkbook(year, month, {
+    department,
+    equipmentCategory,
+    path,
+    step,
+  });
   const buffer = await workbook.xlsx.writeBuffer();
 
   return new NextResponse(new Uint8Array(buffer), {

@@ -4,7 +4,15 @@ import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
-import { ATTACHMENT_KIND_LABELS, PATH_LABELS, PATH_META, STEP_LABELS } from "@/lib/workflow/labels";
+import {
+  ATTACHMENT_KIND_LABELS,
+  EQUIPMENT_CATEGORY_LABELS,
+  PATH_LABELS,
+  PATH_META,
+  REJECTOR_LABELS,
+  STEP_LABELS,
+  STEP_STATUS_CLASS,
+} from "@/lib/workflow/labels";
 import { formatThaiDateTime } from "@/lib/workflow/date";
 import { TechAssessmentForm } from "./tech-assessment-form";
 import { DecisionForm } from "./decision-form";
@@ -75,6 +83,14 @@ export default async function TicketDetailPage({
     .eq("ticket_id", id)
     .order("created_at", { ascending: true });
 
+  const photoAttachments = (attachments ?? []).filter((a) => a.kind === "PHOTO");
+  const photoUrls = await Promise.all(
+    photoAttachments.map(async (a) => {
+      const { data } = await supabase.storage.from("attachments").createSignedUrl(a.storage_path, 3600);
+      return { id: a.id, url: data?.signedUrl ?? null };
+    }),
+  );
+
   const { data: partsCatalog } = await supabase
     .from("parts_catalog")
     .select("id, name, unit")
@@ -82,6 +98,16 @@ export default async function TicketDetailPage({
     .order("name");
 
   const pathMeta = ticket.path ? PATH_META[ticket.path] : null;
+
+  const lastHistory = (history ?? [])[(history ?? []).length - 1];
+  const rejectedByLabel =
+    ticket.reject_reason && lastHistory?.action === "ตีกลับ" && lastHistory.from_step
+      ? REJECTOR_LABELS[lastHistory.from_step]
+      : undefined;
+
+  const previousParts = ticketParts
+    .filter((tp) => tp.part)
+    .map((tp) => ({ part_id: tp.part!.id, quantity: tp.quantity }));
 
   return (
     <div>
@@ -99,7 +125,7 @@ export default async function TicketDetailPage({
           </div>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <span className={`pill ${ticket.current_step === "CLOSED" ? "pill-success" : "pill-warning"}`}>
+          <span className={`pill ${STEP_STATUS_CLASS[ticket.current_step]}`}>
             ตอนนี้รอ: {STEP_LABELS[ticket.current_step]}
           </span>
           {pathMeta && (
@@ -121,7 +147,7 @@ export default async function TicketDetailPage({
       {ticket.reject_reason && (
         <div className="note-box critical" style={{ marginBottom: 20 }}>
           <div>
-            <b>ถูกตีกลับ:</b> {ticket.reject_reason}
+            <b>ถูกตีกลับ{rejectedByLabel ? `โดย${rejectedByLabel}` : ""}:</b> {ticket.reject_reason}
           </div>
         </div>
       )}
@@ -135,6 +161,9 @@ export default async function TicketDetailPage({
                 {requester?.display_name} {requester?.position ? `(${requester.position})` : ""}
               </InfoRow>
               <InfoRow label="เบอร์โทรติดต่อ">{ticket.contact_phone ?? "-"}</InfoRow>
+              <InfoRow label="ประเภทอุปกรณ์">
+                {ticket.equipment_category ? EQUIPMENT_CATEGORY_LABELS[ticket.equipment_category] : "-"}
+              </InfoRow>
               <InfoRow label="อุปกรณ์">{ticket.equipment_name}</InfoRow>
               <InfoRow label="เลขครุภัณฑ์">{ticket.asset_no ?? "-"}</InfoRow>
               <InfoRow label="วันที่แจ้ง">{formatThaiDateTime(ticket.created_at)}</InfoRow>
@@ -175,6 +204,30 @@ export default async function TicketDetailPage({
                   {ticket.vendor_result === "REPAIRED" ? "ซ่อมได้" : "ซ่อมไม่ได้"}
                 </InfoRow>
               )}
+
+              {photoUrls.length > 0 && (
+                <InfoRow label="รูปภาพที่แนบ" span>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    {photoUrls.map((p) =>
+                      p.url ? (
+                        <a key={p.id} href={p.url} target="_blank" rel="noreferrer">
+                          <img
+                            src={p.url}
+                            alt="รูปภาพที่แนบ"
+                            style={{
+                              width: 96,
+                              height: 96,
+                              objectFit: "cover",
+                              borderRadius: 8,
+                              border: "1px solid var(--border)",
+                            }}
+                          />
+                        </a>
+                      ) : null,
+                    )}
+                  </div>
+                </InfoRow>
+              )}
             </div>
 
             {ticket.current_step === "AWAITING_TECH" && hasRole(roles, "TECH") && (
@@ -185,6 +238,8 @@ export default async function TicketDetailPage({
                   parts={partsCatalog ?? []}
                   defaultOpinion={ticket.tech_opinion ?? ""}
                   defaultPath={ticket.path}
+                  defaultUnrepairableReason={ticket.unrepairable_reason ?? ""}
+                  defaultParts={previousParts}
                 />
               </>
             )}

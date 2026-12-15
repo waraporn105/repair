@@ -3,7 +3,8 @@ import { getCurrentProfile } from "@/lib/auth/current-user";
 import { stepsForRoles } from "@/lib/workflow/labels";
 import { TicketFilterBar } from "@/components/ticket-filter-bar";
 import { TicketTable } from "@/components/ticket-table";
-import type { TicketStep } from "@/lib/supabase/types";
+import { toggleSortHref } from "@/lib/workflow/sort";
+import type { EquipmentCategory, TicketStep } from "@/lib/supabase/types";
 
 function sanitize(value: string): string {
   return value.replace(/[,()]/g, " ").trim();
@@ -12,12 +13,14 @@ function sanitize(value: string): string {
 export default async function TasksPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; step?: string; department?: string }>;
+  searchParams: Promise<{ q?: string; step?: string; department?: string; category?: string; sort?: string }>;
 }) {
   const sp = await searchParams;
   const q = sanitize(sp.q ?? "");
   const step = (sp.step ?? "") as TicketStep | "";
   const department = sanitize(sp.department ?? "");
+  const category = (sp.category ?? "") as EquipmentCategory | "";
+  const sort = sp.sort === "newest" ? "newest" : "oldest";
 
   const profile = await getCurrentProfile();
   const roles = profile?.roles ?? [];
@@ -34,9 +37,12 @@ export default async function TasksPage({
   if (department) {
     query = query.ilike("department", `%${department}%`);
   }
+  if (category) {
+    query = query.eq("equipment_category", category);
+  }
 
   const { data: tickets } = effectiveSteps.length
-    ? await query.in("current_step", effectiveSteps).order("created_at", { ascending: true })
+    ? await query.in("current_step", effectiveSteps).order("created_at", { ascending: sort === "oldest" })
     : { data: [] };
 
   return (
@@ -44,7 +50,7 @@ export default async function TasksPage({
       <div className="page-head">
         <div>
           <h2>งานที่รอฉัน</h2>
-          <div className="sub">งานที่ถึงคิวของบทบาทคุณ เรียงจากเก่าสุดก่อน</div>
+          <div className="sub">งานที่ถึงคิวของบทบาทคุณ</div>
         </div>
       </div>
 
@@ -52,10 +58,14 @@ export default async function TasksPage({
         <div className="note-box">บัญชีนี้ไม่มีบทบาทที่ต้องดำเนินการ</div>
       ) : (
         <>
-          <TicketFilterBar steps={steps} defaultValues={{ q, step, department }} />
+          <TicketFilterBar steps={steps} defaultValues={{ q, step, department, category, sort }} />
           <TicketTable
             tickets={tickets ?? []}
-            emptyMessage={q || step || department ? "ไม่พบงานที่ตรงกับตัวกรอง" : "ไม่มีงานที่รอดำเนินการตอนนี้"}
+            emptyMessage={
+              q || step || department || category ? "ไม่พบงานที่ตรงกับตัวกรอง" : "ไม่มีงานที่รอดำเนินการตอนนี้"
+            }
+            sort={sort}
+            sortHref={toggleSortHref({ q, step, department, category, sort })}
           />
         </>
       )}
