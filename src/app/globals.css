@@ -1005,6 +1005,91 @@ button:focus-visible {
   overflow-x: auto;
   padding-bottom: 4px;
 }
+.portal-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+.portal-hero-meta {
+  text-align: right;
+  font-size: var(--text-caption);
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.portal-hero-meta b {
+  color: var(--text);
+  font-weight: 700;
+}
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-caption);
+  font-weight: 700;
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+.role-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.hero-snap-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: var(--space-5) 0 var(--space-4);
+}
+.hero-snap-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-snap-ic {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-snap-ic svg {
+  width: 17px;
+  height: 17px;
+}
+.hero-snap-n {
+  font-size: var(--text-subtitle);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.hero-snap-l {
+  font-size: var(--text-micro);
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+@media (max-width: 720px) {
+  .hero-snap-row {
+    grid-template-columns: 1fr;
+  }
+  .portal-hero-meta {
+    text-align: left;
+  }
+  .portal-hero-top {
+    flex-direction: column;
+  }
+}
 .portal-chip {
   flex: 0 0 auto;
   display: flex;

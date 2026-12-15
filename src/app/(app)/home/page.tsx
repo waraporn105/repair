@@ -2,7 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth/current-user";
 import { STEP_LABELS, stepsForRoles } from "@/lib/workflow/labels";
-import { formatThaiDateTime } from "@/lib/workflow/date";
+import { formatThaiDateTime, formatThaiFullDate, formatThaiTime, greetingForHour } from "@/lib/workflow/date";
+import { ROLE_LABELS } from "@/lib/auth/roles";
 import { RecentTicketList } from "@/components/recent-ticket-list";
 import { TechTaskList } from "@/components/tech-task-list";
 import type { UserRole } from "@/lib/supabase/types";
@@ -113,6 +114,27 @@ async function StaffHome({
 }) {
   const supabase = await createClient();
   const steps = stepsForRoles(roles);
+  const isAdmin = roles.includes("ADMIN");
+
+  let adminSnapshot: { totalUsers: number; activeJobs: number; pendingApprovals: number } | null = null;
+  let lastSignInAt: string | null = null;
+
+  if (isAdmin) {
+    const [{ count: totalUsers }, { count: activeJobs }, { count: pendingApprovals }] = await Promise.all([
+      supabase.from("profiles").select("id", { count: "exact", head: true }),
+      supabase.from("tickets").select("id", { count: "exact", head: true }).neq("current_step", "CLOSED"),
+      supabase.from("tickets").select("id", { count: "exact", head: true }).eq("current_step", "AWAITING_SUPERVISOR"),
+    ]);
+    adminSnapshot = {
+      totalUsers: totalUsers ?? 0,
+      activeJobs: activeJobs ?? 0,
+      pendingApprovals: pendingApprovals ?? 0,
+    };
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser();
+    lastSignInAt = authUser?.last_sign_in_at ?? null;
+  }
 
   const { data: pendingRaw } = steps.length
     ? await supabase
@@ -142,24 +164,94 @@ async function StaffHome({
 
   return (
     <div>
-      <div className="portal-hero">
-        <div className="greet">สวัสดี</div>
-        <h1>คุณ{profile?.display_name ?? "-"}</h1>
-        {profile?.position && <div className="dept">{profile.position}</div>}
+      {isAdmin && adminSnapshot ? (
+        <div className="portal-hero">
+          <div className="portal-hero-top">
+            <div>
+              <div className="greet">{greetingForHour()}</div>
+              <h1>คุณ{profile?.display_name ?? "-"}</h1>
+              <span className="role-pill">
+                <span className="role-dot" />
+                {ROLE_LABELS.ADMIN}
+              </span>
+            </div>
+            <div className="portal-hero-meta">
+              <div>
+                <b>{formatThaiFullDate(new Date())}</b>
+              </div>
+              {lastSignInAt && <div>เข้าสู่ระบบล่าสุด {formatThaiTime(lastSignInAt)} น.</div>}
+            </div>
+          </div>
 
-        <div className="portal-cta-row">
-          {steps.length > 0 && (
-            <Link href="/tasks" className="btn btn-primary">
-              ดูงานที่รอดำเนินการ
+          <div className="hero-snap-row">
+            <div className="hero-snap-tile">
+              <div className="hero-snap-ic" style={{ background: "var(--info-soft)" }}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--info)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <div>
+                <div className="hero-snap-n">{adminSnapshot.totalUsers}</div>
+                <div className="hero-snap-l">ผู้ใช้ในระบบ</div>
+              </div>
+            </div>
+            <div className="hero-snap-tile">
+              <div className="hero-snap-ic" style={{ background: "var(--accent-soft)" }}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-dark)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                </svg>
+              </div>
+              <div>
+                <div className="hero-snap-n">{adminSnapshot.activeJobs}</div>
+                <div className="hero-snap-l">งานซ่อมกำลังดำเนินการ</div>
+              </div>
+            </div>
+            <div className="hero-snap-tile">
+              <div className="hero-snap-ic" style={{ background: "var(--warning-soft)" }}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" />
+                </svg>
+              </div>
+              <div>
+                <div className="hero-snap-n">{adminSnapshot.pendingApprovals}</div>
+                <div className="hero-snap-l">รอการอนุมัติ</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="portal-cta-row">
+            <Link href="/admin/users/new" className="btn btn-primary">
+              + เพิ่มผู้ใช้
             </Link>
-          )}
-          {roles.includes("ADMIN") && (
             <Link href="/admin/users" className="btn btn-ghost">
               จัดการผู้ใช้
             </Link>
-          )}
+            <Link href="/reports" className="btn btn-ghost">
+              รายงาน Excel
+            </Link>
+            <Link href="/admin/parts" className="btn btn-ghost">
+              รายการอะไหล่
+            </Link>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="portal-hero">
+          <div className="greet">สวัสดี</div>
+          <h1>คุณ{profile?.display_name ?? "-"}</h1>
+          {profile?.position && <div className="dept">{profile.position}</div>}
+
+          <div className="portal-cta-row">
+            {steps.length > 0 && (
+              <Link href="/tasks" className="btn btn-primary">
+                ดูงานที่รอดำเนินการ
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="stat-row">
         <Link href="/tasks" className="stat-tile" style={{ textDecoration: "none" }}>
