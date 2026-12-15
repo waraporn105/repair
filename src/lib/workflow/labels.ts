@@ -82,13 +82,13 @@ export const STEP_STATUS_CLASS: Record<TicketStep, string> = {
 export const REJECTED_STATUS_CLASS = "pill-status-rejected";
 
 // สถานะแบบภาษาชาวบ้าน สำหรับผู้แจ้งซ่อมทั่วไปดูในหน้า portal (ไม่ใช่ศัพท์ workflow ภายใน)
-export const REPORTER_STEP_META: Record<TicketStep, { label: string; pillClass: string; track: number }> = {
-  AWAITING_TECH: { label: "รอช่างตรวจสอบ", pillClass: STEP_STATUS_CLASS.AWAITING_TECH, track: 0.12 },
-  AWAITING_INSPECTOR: { label: "รอตรวจสอบ", pillClass: STEP_STATUS_CLASS.AWAITING_INSPECTOR, track: 0.35 },
-  AWAITING_INV: { label: "รอเบิกอะไหล่", pillClass: STEP_STATUS_CLASS.AWAITING_INV, track: 0.5 },
-  AWAITING_SUPERVISOR: { label: "รอหัวหน้าอนุมัติ", pillClass: STEP_STATUS_CLASS.AWAITING_SUPERVISOR, track: 0.65 },
-  AWAITING_VENDOR_SHIP: { label: "เตรียมส่งห้าง/ร้าน", pillClass: STEP_STATUS_CLASS.AWAITING_VENDOR_SHIP, track: 0.55 },
-  AWAITING_VENDOR_RESULT: { label: "ส่งซ่อมภายนอก รอผล", pillClass: STEP_STATUS_CLASS.AWAITING_VENDOR_RESULT, track: 0.8 },
-  AWAITING_INV_VENDOR_DOCS: { label: "รอสรุปเอกสาร", pillClass: STEP_STATUS_CLASS.AWAITING_INV_VENDOR_DOCS, track: 0.9 },
-  CLOSED: { label: "เสร็จสิ้นแล้ว", pillClass: STEP_STATUS_CLASS.CLOSED, track: 1 },
+export const REPORTER_STEP_META: Record<TicketStep, { label: string; pillClass: string }> = {
+  AWAITING_TECH: { label: "รอช่างตรวจสอบ", pillClass: STEP_STATUS_CLASS.AWAITING_TECH },
+  AWAITING_INSPECTOR: { label: "รอตรวจสอบ", pillClass: STEP_STATUS_CLASS.AWAITING_INSPECTOR },
+  AWAITING_INV: { label: "รอเบิกอะไหล่", pillClass: STEP_STATUS_CLASS.AWAITING_INV },
+  AWAITING_SUPERVISOR: { label: "รอหัวหน้าอนุมัติ", pillClass: STEP_STATUS_CLASS.AWAITING_SUPERVISOR },
+  AWAITING_VENDOR_SHIP: { label: "เตรียมส่งห้าง/ร้าน", pillClass: STEP_STATUS_CLASS.AWAITING_VENDOR_SHIP },
+  AWAITING_VENDOR_RESULT: { label: "ส่งซ่อมภายนอก รอผล", pillClass: STEP_STATUS_CLASS.AWAITING_VENDOR_RESULT },
+  AWAITING_INV_VENDOR_DOCS: { label: "รอสรุปเอกสาร", pillClass: STEP_STATUS_CLASS.AWAITING_INV_VENDOR_DOCS },
+  CLOSED: { label: "เสร็จสิ้นแล้ว", pillClass: STEP_STATUS_CLASS.CLOSED },
 };

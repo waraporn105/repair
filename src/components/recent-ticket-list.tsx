@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { REPORTER_STEP_META } from "@/lib/workflow/labels";
+import { getWorkflowStages } from "@/lib/workflow/stages";
 import { formatThaiDate } from "@/lib/workflow/date";
-import type { TicketStep } from "@/lib/supabase/types";
+import type { TicketPath, TicketStep } from "@/lib/supabase/types";
 
 type TicketRow = {
   id: string;
   ticket_no: string;
   equipment_name: string;
   current_step: TicketStep;
+  path: TicketPath | null;
   created_at: string;
   reject_reason: string | null;
 };
@@ -56,6 +58,9 @@ export function RecentTicketList({ tickets }: { tickets: TicketRow[] }) {
         ) : (
           filtered.map((t) => {
             const meta = REPORTER_STEP_META[t.current_step];
+            const stages = getWorkflowStages(t.current_step, t.path).filter((s) => s.status !== "skip");
+            const isClosed = t.current_step === "CLOSED";
+            const currentIndex = isClosed ? stages.length - 1 : stages.findIndex((s) => s.status === "current");
             return (
               <Link key={t.id} href={`/tickets/${t.id}`} className="portal-ticket">
                 <div className="portal-ticket-top">
@@ -74,11 +79,18 @@ export function RecentTicketList({ tickets }: { tickets: TicketRow[] }) {
                   </div>
                 )}
 
-                <div className="track">
-                  <div className="bar">
-                    <i style={{ transform: `scaleX(${meta.track})` }} />
-                  </div>
-                  <div className="lbl">{meta.label}</div>
+                <div className="step-dots">
+                  {stages.map((s, i) => (
+                    <Fragment key={s.key}>
+                      {i > 0 && <span className={`seg ${i <= currentIndex ? "done" : ""}`} />}
+                      <span
+                        className={`pt ${i < currentIndex || isClosed ? "done" : i === currentIndex ? "current" : ""}`}
+                      />
+                    </Fragment>
+                  ))}
+                  <span className="lbl">
+                    ขั้น {currentIndex + 1} จาก {stages.length}
+                  </span>
                 </div>
                 <div className="portal-ticket-cta">
                   ดูรายละเอียดและติดตามความคืบหน้า

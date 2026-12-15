@@ -31,7 +31,7 @@ async function ReporterHome({ profile }: { profile: { id: string; display_name: 
 
   const { data: tickets } = await supabase
     .from("tickets")
-    .select("id, ticket_no, equipment_name, current_step, created_at, reject_reason")
+    .select("id, ticket_no, equipment_name, current_step, path, created_at, reject_reason")
     .eq("requester_id", profile?.id ?? "")
     .order("created_at", { ascending: false });
 

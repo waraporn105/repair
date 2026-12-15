@@ -1068,36 +1068,41 @@ button:focus-visible {
   color: var(--text-muted);
   margin-top: 1px;
 }
-.track {
+.step-dots {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
-.track .dot {
-  width: 7px;
-  height: 7px;
+.step-dots .pt {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--border);
+  flex: 0 0 auto;
 }
-.track .bar {
-  flex: 1;
-  height: 3px;
-  background: var(--border);
-  border-radius: 2px;
-  position: relative;
-  overflow: hidden;
-}
-.track .bar i {
-  position: absolute;
-  inset: 0;
+.step-dots .pt.done {
   background: var(--accent);
-  border-radius: 2px;
-  transform-origin: left;
 }
-.track .lbl {
+.step-dots .pt.current {
+  width: 10px;
+  height: 10px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+}
+.step-dots .seg {
+  flex: 1;
+  min-width: var(--space-2);
+  height: 2px;
+  background: var(--border);
+}
+.step-dots .seg.done {
+  background: var(--accent);
+}
+.step-dots .lbl {
   font-size: var(--text-micro);
   color: var(--text-muted);
   white-space: nowrap;
+  margin-left: var(--space-1);
 }
 .portal-ticket-reject {
   font-size: var(--text-caption);
