@@ -55,9 +55,11 @@ export function PortalSidebarShell({ profile, children }: { profile: Profile; ch
               รายการแจ้งซ่อม
             </Link>
           )}
-          <Link href="/tasks" onClick={close} className={`portal-sb-link ${isActive("/tasks") ? "active" : ""}`}>
-            งานที่รอฉัน
-          </Link>
+          {roles.length > 0 && (
+            <Link href="/tasks" onClick={close} className={`portal-sb-link ${isActive("/tasks") ? "active" : ""}`}>
+              งานที่รอฉัน
+            </Link>
+          )}
           <Link href="/my-tickets" onClick={close} className={`portal-sb-link ${isActive("/my-tickets") ? "active" : ""}`}>
             งานที่ฉันแจ้ง
           </Link>
