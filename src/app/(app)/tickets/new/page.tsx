@@ -3,7 +3,7 @@
 import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createTicketAction } from "./actions";
-import { EQUIPMENT_CATEGORY_LABELS } from "@/lib/workflow/labels";
+import { DEPARTMENTS, EQUIPMENT_CATEGORY_LABELS } from "@/lib/workflow/labels";
 import type { EquipmentCategory } from "@/lib/supabase/types";
 
 const initialState: { error: string } = { error: "" };
@@ -25,7 +25,16 @@ function NewTicketForm() {
         <form action={formAction} className="flex flex-col">
           <div className="field">
             <label htmlFor="department">หน่วยงาน</label>
-            <input id="department" name="department" required />
+            <select id="department" name="department" defaultValue="" required>
+              <option value="" disabled>
+                -- เลือกหน่วยงาน --
+              </option>
+              {DEPARTMENTS.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="field">
