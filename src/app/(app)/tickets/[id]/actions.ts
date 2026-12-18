@@ -50,6 +50,20 @@ export async function submitTechAssessmentAction(
   doneWithToast(ticketId, "ส่งความเห็นแล้ว");
 }
 
+export async function updateTechOpinionAction(
+  _: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const ticketId = ticketIdOf(formData);
+  const techOpinion = String(formData.get("tech_opinion") ?? "");
+
+  const { error } = await workflow.updateTechOpinion({ ticketId, techOpinion });
+
+  if (error) return { error };
+  revalidatePath(`/tickets/${ticketId}`);
+  doneWithToast(ticketId, "แก้ไขความเห็นแล้ว");
+}
+
 export async function inspectorReviewAction(
   _: ActionState,
   formData: FormData,

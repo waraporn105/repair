@@ -248,6 +248,13 @@ export interface Database {
         };
         Returns: Database["public"]["Tables"]["tickets"]["Row"];
       };
+      update_tech_opinion: {
+        Args: {
+          p_ticket_id: string;
+          p_tech_opinion: string;
+        };
+        Returns: Database["public"]["Tables"]["tickets"]["Row"];
+      };
       add_attachment: {
         Args: {
           p_ticket_id: string;

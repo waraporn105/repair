@@ -14,6 +14,16 @@ import {
   STEP_STATUS_CLASS,
 } from "@/lib/workflow/labels";
 import { formatThaiDateTime } from "@/lib/workflow/date";
+import type { TicketStep } from "@/lib/supabase/types";
+
+// ช่างแก้ไขความเห็นได้จนถึงก่อนหัวหน้าตัดสินใจ (อนุมัติ/ตีกลับ) เท่านั้น — ต้องตรงกับ
+// เงื่อนไขใน update_tech_opinion() ที่ supabase/migrations/0006_tech_opinion_edit.sql
+const TECH_OPINION_EDITABLE_STEPS: TicketStep[] = [
+  "AWAITING_TECH",
+  "AWAITING_INSPECTOR",
+  "AWAITING_INV",
+  "AWAITING_SUPERVISOR",
+];
 import { TechAssessmentForm } from "./tech-assessment-form";
 import { DecisionForm } from "./decision-form";
 import { InvDecisionForm } from "./inv-form";
@@ -21,7 +31,8 @@ import { VendorShipForm } from "./vendor-ship-form";
 import { VendorResultForm } from "./vendor-result-form";
 import { InvFinalizeVendorForm } from "./inv-finalize-vendor-form";
 import { AttachmentUploadForm } from "./attachment-upload-form";
-import { inspectorReviewAction, supervisorReviewAction } from "./actions";
+import { TechOpinionEditForm } from "./tech-opinion-edit-form";
+import { inspectorReviewAction, supervisorReviewAction, updateTechOpinionAction } from "./actions";
 import { PageToast } from "@/components/page-toast";
 import { TicketStepper } from "@/components/ticket-stepper";
 import { getWorkflowStages } from "@/lib/workflow/stages";
@@ -174,6 +185,13 @@ export default async function TicketDetailPage({
               {ticket.tech_opinion && (
                 <InfoRow label="ความเห็นช่าง" span>
                   {ticket.tech_opinion}
+                  {hasRole(roles, "TECH") && TECH_OPINION_EDITABLE_STEPS.includes(ticket.current_step) && (
+                    <TechOpinionEditForm
+                      ticketId={ticket.id}
+                      techOpinion={ticket.tech_opinion}
+                      action={updateTechOpinionAction}
+                    />
+                  )}
                 </InfoRow>
               )}
 

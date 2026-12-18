@@ -66,6 +66,17 @@ export function submitTechAssessment(input: {
   });
 }
 
+/** ช่าง แก้ไขความเห็น/สาเหตุของตัวเอง (แก้ได้จนถึงก่อนหัวหน้าตัดสินใจ) */
+export function updateTechOpinion(input: {
+  ticketId: string;
+  techOpinion: string;
+}): Promise<RpcResult<Ticket>> {
+  return callRpc("update_tech_opinion", {
+    p_ticket_id: input.ticketId,
+    p_tech_opinion: input.techOpinion,
+  });
+}
+
 /** ตรวจสอบ อนุมัติ หรือ ตีกลับ */
 export function inspectorReview(input: {
   ticketId: string;
