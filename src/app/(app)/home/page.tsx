@@ -246,7 +246,7 @@ async function StaffHome({
           <div className="portal-cta-row">
             {steps.length > 0 && (
               <Link href="/tasks" className="btn btn-primary">
-                ดูงานที่รอดำเนินการ
+                ดูงานที่รอฉัน
               </Link>
             )}
           </div>
@@ -260,7 +260,7 @@ async function StaffHome({
               <div className="n" style={{ color: "var(--info)" }}>
                 {pending.length}
               </div>
-              <div className="l">งานที่รอดำเนินการ</div>
+              <div className="l">งานที่รอฉัน</div>
             </Link>
             <div className="stat-tile">
               <div className="n">{totalResponsible}</div>
