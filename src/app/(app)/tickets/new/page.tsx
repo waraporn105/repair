@@ -3,7 +3,8 @@
 import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createTicketAction } from "./actions";
-import { DEPARTMENTS, EQUIPMENT_CATEGORY_LABELS } from "@/lib/workflow/labels";
+import { EQUIPMENT_CATEGORY_LABELS } from "@/lib/workflow/labels";
+// เตรียมไว้ใช้ภายหลัง: import { DEPARTMENTS } from "@/lib/workflow/labels";
 import type { EquipmentCategory } from "@/lib/supabase/types";
 
 const initialState: { error: string } = { error: "" };
@@ -25,16 +26,19 @@ function NewTicketForm() {
         <form action={formAction} className="flex flex-col">
           <div className="field">
             <label htmlFor="department">หน่วยงาน</label>
+            <input id="department" name="department" required />
+            {/*
+            ยังไม่เปิดใช้ dropdown เลือกหน่วยงาน รอรายชื่อหน่วยงานจริงก่อน
+            พร้อมสลับกลับได้ทันที: ลบ input ด้านบน เอา comment block นี้ออก
+            แล้วเปิด import DEPARTMENTS ด้านบนไฟล์กลับมา
+
             <select id="department" name="department" defaultValue="" required>
-              <option value="" disabled>
-                -- เลือกหน่วยงาน --
-              </option>
+              <option value="" disabled>-- เลือกหน่วยงาน --</option>
               {DEPARTMENTS.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
+                <option key={name} value={name}>{name}</option>
               ))}
             </select>
+            */}
           </div>
 
           <div className="field">
