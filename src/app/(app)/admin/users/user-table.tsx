@@ -52,12 +52,19 @@ export function UserTable({ users }: { users: AdminUserRow[] }) {
   const orderedTags = TAG_ORDER.filter((t) => tagCounts.has(t));
 
   const q = query.trim().toLowerCase();
-  const filtered = users.filter((u) => {
-    if (activeTag !== "all" && !tagsOf(u).includes(activeTag)) return false;
-    if (!q) return true;
-    const hay = `${u.display_name} ${u.username} ${u.position ?? ""} ${tagsOf(u).map(tagLabel).join(" ")}`.toLowerCase();
-    return hay.includes(q);
-  });
+  const filtered = users
+    .filter((u) => {
+      if (activeTag !== "all" && !tagsOf(u).includes(activeTag)) return false;
+      if (!q) return true;
+      const hay = `${u.display_name} ${u.username} ${u.position ?? ""} ${tagsOf(u).map(tagLabel).join(" ")}`.toLowerCase();
+      return hay.includes(q);
+    })
+    .sort((a, b) => {
+      const rankA = TAG_ORDER.indexOf(tagsOf(a)[0]);
+      const rankB = TAG_ORDER.indexOf(tagsOf(b)[0]);
+      if (rankA !== rankB) return rankA - rankB;
+      return a.display_name.localeCompare(b.display_name, "th");
+    });
 
   return (
     <div>
